@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AbleAura - High-Fidelity Prototype</title>
+    <!-- Tailwind CSS for structure, custom styles handle the Aura-Morphic theme -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Google Fonts: Inter for premium, readable typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons for premium visual language -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        /* --- THE AURA-MORPHIC DESIGN SYSTEM --- */
+        
+        /* Ambient Background Glows */
+        .aura-bg {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.45;
+            z-index: 0;
+            transition: all 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        #aura-primary {
+            top: -10%;
+            right: -20%;
+            background: radial-gradient(circle, #6366f1 0%, #a855f7 100%);
+        }
+
+        #aura-secondary {
+            bottom: 10%;
+            left: -30%;
+            background: radial-gradient(circle, #06b6d4 0%, #3b82f6 100%);
+        }
+
+        /* Organic Asymmetrical Super-Ellipses */
+        .organic-card-1 {
+            border-radius: 36px 16px 36px 24px;
+        }
+        .organic-card-2 {
+            border-radius: 20px 36px 24px 36px;
+        }
+        .organic-card-3 {
+            border-radius: 36px 24px 16px 36px;
+        }
+
+        /* Glassmorphism Frosted Materials */
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.65);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), border 0.3s ease;
+        }
+
+        .glass-card:active {
+            transform: scale(0.97);
+        }
+
+        /* Ambient Glow Shadows for Unique Depth */
+        .glow-shadow-purple { box-shadow: 0 15px 35px rgba(168, 85, 247, 0.15); }
+        .glow-shadow-emerald { box-shadow: 0 15px 35px rgba(16, 185, 129, 0.15); }
+        .glow-shadow-amber { box-shadow: 0 15px 35px rgba(245, 158, 11, 0.15); }
+        .glow-shadow-cyan { box-shadow: 0 15px 35px rgba(6, 182, 212, 0.15); }
+        .glow-shadow-rose { box-shadow: 0 15px 35px rgba(244, 63, 94, 0.25); }
+
+        /* Custom Scrollbar for sleek appearance */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Screen state controls */
+        .app-screen {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+        .app-screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Active Filter Pill Highlight */
+        .pill-active {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%) !important;
+            color: white !important;
+            border-color: transparent !important;
+            box-shadow: 0 10px 20px rgba(168, 85, 247, 0.3);
+        }
+    </style>
+</head>
+<body class="flex justify-center items-center min-h-screen p-0 sm:p-4 bg-slate-950">
+
+    <!-- DEVICE CONTAINER (Simulated Mobile Screen Frame) -->
+    <div class="relative w-full max-w-[440px] h-[900px] sm:rounded-[50px] shadow-2xl overflow-hidden glass-panel border border-slate-800/60 flex flex-col justify-between">
+        
+        <!-- DYNAMIC BACKGROUND AURAS -->
+        <div id="aura-primary" class="aura-bg"></div>
+        <div id="aura-secondary" class="aura-bg"></div>
+
+        <!-- TOP BAR / HEADER STYLES -->
+        <header class="relative z-10 px-6 pt-8 pb-4 flex flex-col gap-4 shrink-0 bg-gradient-to-b from-slate-950/80 to-transparent">
+            <!-- Brand Info -->
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/20">
+                        <i data-lucide="sparkles" class="w-6 h-6 text-white animate-pulse"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">AbleAura</h1>
+                        <p class="text-xs text-purple-300 font-medium tracking-wide">Welcome back, Jamie</p>
+                    </div>
+                </div>
+                <button class="w-11 h-11 rounded-2xl bg-slate-800/60 flex items-center justify-center border border-slate-700/40 text-slate-300 hover:bg-slate-800" aria-label="Notifications">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Accessibility Voice Search Bar (Accessible Target) -->
+            <div class="relative w-full h-14 rounded-2xl bg-slate-900/60 border border-slate-700/30 flex items-center px-4 gap-3 shadow-inner group focus-within:border-purple-500/50 transition-all">
+                <i data-lucide="search" class="w-5 h-5 text-slate-400"></i>
+                <input type="text" placeholder="Tap to search or ask anything..." class="bg-transparent flex-1 text-sm text-slate-200 outline-none placeholder-slate-400 font-medium h-full" disabled>
+                <button class="w-9 h-9 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-300 border border-purple-500/30 active:scale-95 transition-transform" aria-label="Voice Input Assistant">
+                    <i data-lucide="mic" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN SCROLLABLE WRAPPER FOR CONTENT -->
+        <main class="relative z-10 flex-1 overflow-y-auto no-scrollbar px-6 py-2">
+
+            <!-- ================= HOME SCREEN ================= -->
+            <section id="screen-home" class="app-screen active space-y-6">
+                <!-- Quick Profile Selectors -->
+                <div>
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Tailor Your Aura Interface</h2>
+                    <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                        <button onclick="changeProfile('mobility')" id="pill-mobility" class="pill-active shrink-0 px-4 h-12 rounded-full glass-card border border-slate-700/40 flex items-center gap-2 text-sm font-semibold text-slate-300">
+                            <span>Mobility ♿</span>
+                        </button>
+                        <button onclick="changeProfile('vision')" id="pill-vision" class="shrink-0 px-4 h-12 rounded-full glass-card border border-slate-700/40 flex items-center gap-2 text-sm font-semibold text-slate-300">
+                            <span>Vision 👁️</span>
+                        </button>
+                        <button onclick="changeProfile('hearing')" id="pill-hearing" class="shrink-0 px-4 h-12 rounded-full glass-card border border-slate-700/40 flex items-center gap-2 text-sm font-semibold text-slate-300">
+                            <span>Hearing 🔊</span>
+                        </button>
+                        <button onclick="changeProfile('cognitive')" id="pill-cognitive" class="shrink-0 px-4 h-12 rounded-full glass-card border border-slate-700/40 flex items-center gap-2 text-sm font-semibold text-slate-300">
+                            <span>Cognitive 🧠</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Feature Grid Matrix -->
+                <div class="space-y-4">
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Core Assistive Modules</h2>
+                    
+                    <!-- AccessCheck & ExplainEasy Row -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div onclick="switchTab('explore')" class="glass-card organic-card-1 p-5 flex flex-col justify-between h-44 cursor-pointer glow-shadow-purple border-l-2 border-l-purple-500">
+                            <div class="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400">
+                                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-bold text-slate-100">AccessCheck</h3>
+                                <p class="text-xs text-slate-400 mt-1">Review & score venue entries</p>
+                            </div>
+                        </div>
+
+                        <div onclick="switchTab('assist')" class="glass-card organic-card-2 p-5 flex flex-col justify-between h-44 cursor-pointer glow-shadow-emerald border-l-2 border-l-emerald-500">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+                                <i data-lucide="file-text" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-bold text-slate-100">ExplainEasy</h3>
+                                <p class="text-xs text-slate-400 mt-1">AI complex text simplifier</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CrowdCalm & HearMeText Row -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div onclick="switchTab('alerts')" class="glass-card organic-card-3 p-5 flex flex-col justify-between h-44 cursor-pointer glow-shadow-amber border-l-2 border-l-amber-500">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400">
+                                <i data-lucide="activity" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-bold text-slate-100">CrowdCalm</h3>
+                                <p class="text-xs text-slate-400 mt-1">Sensory tracking & clear paths</p>
+                            </div>
+                        </div>
+
+                        <div onclick="openHearMeTextModal()" class="glass-card organic-card-1 p-5 flex flex-col justify-between h-44 cursor-pointer glow-shadow-cyan border-l-2 border-l-cyan-500">
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center text-cyan-400">
+                                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-bold text-slate-100">HearMeText</h3>
+                                <p class="text-xs text-slate-400 mt-1">Sarcasm & tone analyzer</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Assist Card -->
+                    <div onclick="triggerSOS()" class="glass-card rounded-[28px] p-5 flex items-center justify-between border-2 border-rose-500/30 bg-rose-950/20 glow-shadow-rose cursor-pointer">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-rose-500 flex items-center justify-center text-white shadow-lg shadow-rose-500/30">
+                                <i data-lucide="alert-triangle" class="w-6 h-6 animate-bounce"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-extrabold text-rose-200">Emergency Assist</h3>
+                                <p class="text-xs text-rose-300/80 mt-0.5">One-tap medical/guardian beacon</p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-5 h-5 text-rose-400"></i>
+                    </div>
+                </div>
+
+                <!-- Community Alerts Dashboard -->
+                <div class="space-y-3">
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Live Live Community Signals</h2>
+                    
+                    <div class="p-4 rounded-2xl glass-card flex gap-3 border-l-4 border-amber-500">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400 shrink-0">
+                            <i data-lucide="ban" class="w-4 h-4"></i>
+                        </div>
+                        <div class="text-xs">
+                            <p class="font-bold text-slate-200">Elevator Service Disruption</p>
+                            <p class="text-slate-400 mt-0.5">Central Mall main west wing lift offline. Alternative ramp pathway mapped.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl glass-card flex gap-3 border-l-4 border-indigo-400">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-400 shrink-0">
+                            <i data-lucide="volume-x" class="w-4 h-4"></i>
+                        </div>
+                        <div class="text-xs">
+                            <p class="font-bold text-slate-200">Sensory Quiet Hours Active</p>
+                            <p class="text-slate-400 mt-0.5">City Library sensory decompression zones active until 8:00 PM.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Micro Map Tracking Preview -->
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Safe Route Tracker</h2>
+                        <span class="text-xs font-bold text-emerald-400 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> GPS Locked</span>
+                    </div>
+                    <div class="h-44 w-full rounded-[32px] overflow-hidden relative border border-slate-800/80 shadow-md">
+                        <!-- Custom dark-mode structural map simulation styling -->
+                        <div class="absolute inset-0 bg-slate-900 flex flex-col justify-between p-4" style="background-image: radial-gradient(#334155 1.5px, transparent 1.5px); background-size: 24px 24px;">
+                            <!-- Simulated Safe Path Vectors -->
+                            <div class="absolute top-1/2 left-0 w-full h-3 bg-indigo-500/20 -translate-y-1/2 flex items-center">
+                                <div class="h-1 bg-indigo-400 w-3/4 rounded-full shadow-lg shadow-indigo-500/50"></div>
+                            </div>
+                            <div class="absolute top-1/3 left-2/3 w-3 h-1/2 bg-indigo-500/20 flex justify-center">
+                                <div class="w-1 bg-indigo-400 h-full rounded-full shadow-lg shadow-indigo-500/50"></div>
+                            </div>
+
+                            <!-- Map Point Nodes -->
+                            <div class="absolute top-[35%] left-[20%] p-2 rounded-xl glass-card border border-emerald-500/40 flex items-center gap-1.5 shadow-xl scale-95">
+                                <i data-lucide="accessibility" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                <span class="text-[10px] font-bold text-slate-200">Café Ramp Ok</span>
+                            </div>
+
+                            <div class="absolute bottom-[20%] right-[15%] p-2 rounded-xl glass-card border border-rose-500/40 flex items-center gap-1.5 shadow-xl scale-95">
+                                <i data-lucide="megaphone" class="w-3.5 h-3.5 text-rose-400"></i>
+                                <span class="text-[10px] font-bold text-slate-200">Heavy Construction Noise</span>
+                            </div>
+
+                            <div class="absolute top-[42%] left-[70%] w-6 h-6 rounded-full bg-indigo-500 border-4 border-slate-950 flex items-center justify-center shadow-2xl z-10">
+                                <div class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="h-4"></div>
+            </section>
+
+
+            <!-- ================= EXPLORE (ACCESSCHECK) ================= -->
+            <section id="screen-explore" class="app-screen space-y-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-100">AccessCheck</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Verified structural entry metrics</p>
+                    </div>
+                    <button onclick="toggleUploadReport()" class="h-11 px-4 rounded-xl bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition-transform">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Upload Report
+                    </button>
+                </div>
+
+                <!-- Simulated Location Directory Cards -->
+                <div class="space-y-4">
+                    <!-- Venue Card 1 -->
+                    <div class="p-5 rounded-[28px] glass-card space-y-4 border-l-4 border-emerald-500">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[10px] font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 uppercase tracking-wide">Medical Hub</span>
+                                <h3 class="text-lg font-bold text-slate-100 mt-1.5">City General Hospital</h3>
+                                <p class="text-xs text-slate-400 flex items-center gap-1 mt-0.5"><i data-lucide="map-pin" class="w-3 h-3"></i> 1.2 miles away</p>
+                            </div>
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col items-center justify-center">
+                                <span class="text-lg font-extrabold text-emerald-400 leading-none">9.8</span>
+                                <span class="text-[9px] font-bold text-slate-400 uppercase mt-0.5">Score</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800 flex flex-col items-center gap-1">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                                <span class="text-[10px] font-semibold text-slate-300">Ramps & Lifts</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800 flex flex-col items-center gap-1">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                                <span class="text-[10px] font-semibold text-slate-300">Safe Washroom</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800 flex flex-col items-center gap-1">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                                <span class="text-[10px] font-semibold text-slate-300">Braille Signs</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Venue Card 2 -->
+                    <div class="p-5 rounded-[28px] glass-card space-y-4 border-l-4 border-amber-500">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[10px] font-bold px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 uppercase tracking-wide">Café / Food</span>
+                                <h3 class="text-lg font-bold text-slate-100 mt-1.5">Metro Grind Coffee</h3>
+                                <p class="text-xs text-slate-400 flex items-center gap-1 mt-0.5"><i data-lucide="map-pin" class="w-3 h-3"></i> 0.4 miles away</p>
+                            </div>
+                            <div class="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex flex-col items-center justify-center">
+                                <span class="text-lg font-extrabold text-amber-400 leading-none">6.4</span>
+                                <span class="text-[9px] font-bold text-slate-400 uppercase mt-0.5">Score</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800 flex flex-col items-center gap-1">
+                                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+                                <span class="text-[10px] font-semibold text-slate-300">Ramps Ready</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800 flex flex-col items-center gap-1">
+                                <i data-lucide="x-circle" class="w-4 h-4 text-rose-400"></i>
+                                <span class="text-[10px] font-semibold text-slate-400">Tight Toilets</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800 flex flex-col items-center gap-1">
+                                <i data-lucide="help-circle" class="w-4 h-4 text-amber-400"></i>
+                                <span class="text-[10px] font-semibold text-slate-300">High Counter</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="h-4"></div>
+            </section>
+
+
+            <!-- ================= ASSIST (EXPLAINEASY) ================= -->
+            <section id="screen-assist" class="app-screen space-y-6">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-100">ExplainEasy</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">AI structural document simplification engine</p>
+                </div>
+
+                <!-- Interactive Card Framework Simulator -->
+                <div class="p-5 rounded-[32px] glass-card space-y-5 border border-slate-700/40 relative overflow-hidden">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-purple-400 flex items-center gap-1"><i data-lucide="cpu" class="w-3.5 h-3.5"></i> Complex Text Detected</span>
+                        <button onclick="toggleTextSimplifier()" id="btn-simplify" class="h-10 px-4 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold active:scale-95 transition-transform shadow-lg shadow-emerald-500/20">
+                            Simplify Text Now
+                        </button>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 min-h-28 flex flex-col justify-between">
+                        <p id="payload-text" class="text-sm text-slate-300 leading-relaxed transition-all duration-300">
+                            "The execution of this lease agreement is contingent upon the tenant providing indemnification clauses safeguarding the landlord against any liabilities, structural damages, or systemic updates within the fiscal period."
+                        </p>
+                        
+                        <!-- Assistive Tools Action Strip -->
+                        <div class="flex justify-end gap-2 mt-4 border-t border-slate-800/80 pt-3">
+                            <button class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 active:scale-95" aria-label="Read text aloud">
+                                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="openVisualCards()" class="h-10 px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300 flex items-center gap-1.5 active:scale-95">
+                                <i data-lucide="images" class="w-4 h-4"></i> Visual Cards
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Explanation Cards Section -->
+                <div id="visual-cards-box" class="hidden space-y-3 animate-fadeIn">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Visual Comprehension Aids</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-4 rounded-2xl glass-card flex flex-col items-center text-center gap-3 border-t-2 border-t-purple-400">
+                            <div class="w-12 h-12 rounded-full bg-purple-500/10 flex items-center justify-center text-purple-400">
+                                <i data-lucide="shield-check" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-xs font-bold text-slate-200">Indemnification = Insurance protection</span>
+                        </div>
+                        <div class="p-4 rounded-2xl glass-card flex flex-col items-center text-center gap-3 border-t-2 border-t-amber-400">
+                            <div class="w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-400">
+                                <i data-lucide="calendar" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-xs font-bold text-slate-200">Fiscal Period = One calendar year</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="h-4"></div>
+            </section>
+
+
+            <!-- ================= ALERTS (CROWDCALM) ================= -->
+            <section id="screen-alerts" class="app-screen space-y-6">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-100">CrowdCalm</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Sensory load index & crowd mitigation profiles</p>
+                </div>
+
+                <!-- Sensory Metric Indicators -->
+                <div class="p-5 rounded-[32px] glass-card space-y-5 border border-slate-700/40">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                            <i data-lucide="building-2" class="w-4 h-4 text-amber-400"></i> Downtown Shopping Complex
+                        </span>
+                        <span class="px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-400 text-[10px] font-bold uppercase tracking-wider">Moderate Load</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Metric 1 -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-slate-400 flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5"></i> Density Level</span>
+                                <span class="text-slate-200">54% Space Density</span>
+                            </div>
+                            <div class="h-2.5 w-full bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-800">
+                                <div class="h-full bg-gradient-to-r from-emerald-500 to-amber-500 rounded-full" style="width: 54%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Metric 2 -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-slate-400 flex items-center gap-1"><i data-lucide="ear" class="w-3.5 h-3.5"></i> Acoustic Noise Peak</span>
+                                <span class="text-slate-200">68 dB - Intermittent Clatter</span>
+                            </div>
+                            <div class="h-2.5 w-full bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-800">
+                                <div class="h-full bg-gradient-to-r from-emerald-500 to-amber-500 rounded-full" style="width: 68%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calm Route Suggestions -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Recommended Sensory Avoidance Vectors</h3>
+                    <div class="p-4 rounded-2xl glass-card border border-emerald-500/20 bg-emerald-950/5 flex items-center justify-between">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                                <i data-lucide="navigation" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-200">North Side Corridor Route</h4>
+                                <p class="text-xs text-slate-400 mt-0.5">Bypasses commercial food courts • -15dB sound levels</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-emerald-400">Active</span>
+                    </div>
+                </div>
+                <div class="h-4"></div>
+            </section>
+
+
+            <!-- ================= PROFILE ================= -->
+            <section id="screen-profile" class="app-screen space-y-6">
+                <!-- User Core Metadata Panel -->
+                <div class="flex flex-col items-center text-center p-6 rounded-[32px] glass-card border border-slate-700/40 relative">
+                    <div class="w-24 h-24 rounded-full p-1 bg-gradient-to-tr from-purple-500 to-cyan-500 shadow-xl">
+                        <div class="w-full h-full bg-slate-900 rounded-full flex items-center justify-center border-2 border-slate-950">
+                            <i data-lucide="user" class="w-10 h-10 text-slate-300"></i>
+                        </div>
+                    </div>
+                    <h2 class="text-xl font-extrabold text-slate-100 mt-4">Jamie Vance</h2>
+                    <p class="text-xs text-purple-400 font-semibold tracking-wide">Primary profile: Mobility Integration</p>
+                    
+                    <div class="w-full grid grid-cols-2 gap-3 mt-6 border-t border-slate-800/80 pt-5">
+                        <div class="text-center p-3 rounded-xl bg-slate-900/50">
+                            <span class="text-xs text-slate-400 block">Reports Submitted</span>
+                            <span class="text-lg font-bold text-slate-200 mt-1 block">14 Verified</span>
+                        </div>
+                        <div class="text-center p-3 rounded-xl bg-slate-900/50">
+                            <span class="text-xs text-slate-400 block">Trust Matrix Status</span>
+                            <span class="text-lg font-bold text-emerald-400 mt-1 block">Tier 1 Elite</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency Vector Contacts Configuration -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Designated Guardian Contacts</h3>
+                    <div class="p-4 rounded-2xl glass-card flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-slate-300 text-sm">SK</div>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-200">Sarah K. (Primary Guardian)</h4>
+                                <p class="text-xs text-slate-400 mt-0.5">Real-time Location Stream authorized</p>
+                            </div>
+                        </div>
+                        <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>
+                    </div>
+                </div>
+                <div class="h-4"></div>
+            </section>
+
+        </main>
+
+        <!-- ================= BOTTOM NAVIGATION BLADE ================= -->
+        <nav class="relative z-20 px-4 pb-6 pt-2 shrink-0 bg-gradient-to-t from-slate-950 via-slate-950/95 to-transparent">
+            <div class="h-20 w-full rounded-2xl bg-slate-900/90 backdrop-blur-xl border border-slate-800/80 flex justify-between items-center px-4 shadow-xl">
+                
+                <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center justify-center gap-1 text-purple-400 w-14 h-14 rounded-xl transition-all" aria-label="Home Dashboard">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold tracking-tight">Home</span>
+                </button>
+
+                <button onclick="switchTab('explore')" id="nav-explore" class="flex flex-col items-center justify-center gap-1 text-slate-400 w-14 h-14 rounded-xl transition-all" aria-label="AccessCheck Tab">
+                    <i data-lucide="map" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold tracking-tight">Explore</span>
+                </button>
+
+                <button onclick="switchTab('assist')" id="nav-assist" class="flex flex-col items-center justify-center gap-1 text-slate-400 w-14 h-14 rounded-xl transition-all" aria-label="ExplainEasy Simplifier">
+                    <i data-lucide="activity" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold tracking-tight">Assist</span>
+                </button>
+
+                <button onclick="switchTab('alerts')" id="nav-alerts" class="flex flex-col items-center justify-center gap-1 text-slate-400 w-14 h-14 rounded-xl transition-all" aria-label="CrowdCalm Signals">
+                    <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold tracking-tight">Alerts</span>
+                </button>
+
+                <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center justify-center gap-1 text-slate-400 w-14 h-14 rounded-xl transition-all" aria-label="User Profile Configuration">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold tracking-tight">Profile</span>
+                </button>
+
+            </div>
+        </nav>
+
+    </div>
+
+    <!-- ================= INTERACTIVE MODALS & SIDEWAY VIEWS ================= -->
+    
+    <!-- HearMeText Modal Structure Overlay -->
+    <div id="modal-hearmetext" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn">
+        <div class="w-full max-w-[380px] p-6 rounded-[36px] glass-panel border border-slate-700/50 space-y-5">
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-bold text-slate-100 flex items-center gap-2"><i data-lucide="message-circle" class="text-cyan-400"></i> HearMeText Engine</h3>
+                <button onclick="closeHearMeTextModal()" class="w-8 h-8 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white">&times;</button>
+            </div>
+            
+            <div class="space-y-3">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Input Message Stream</span>
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 italic">
+                    "Oh marvelous, another system update presentation. I am simply ecstatic to sit through three more hours of slide grids."
+                </div>
+            </div>
+
+            <div class="space-y-3 border-t border-slate-800/80 pt-4">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">Cognitive Tonal Context Decomposition</span>
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center p-2 rounded-lg bg-cyan-950/20 border border-cyan-500/30 text-xs">
+                        <span class="font-semibold text-cyan-300 flex items-center gap-1.5"><i data-lucide="laugh" class="w-3.5 h-3.5"></i> Sarcasm Probability Matrix:</span>
+                        <span class="font-extrabold text-cyan-400">94% Detected</span>
+                    </div>
+                    <div class="flex justify-between items-center p-2 rounded-lg bg-amber-950/20 border border-amber-500/30 text-xs">
+                        <span class="font-semibold text-amber-300 flex items-center gap-1.5"><i data-lucide="smile" class="w-3.5 h-3.5"></i> True Stated Sentiment:</span>
+                        <span class="font-extrabold text-amber-400">Boredom / Fatigue</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emergency Active State SOS Alert Screen overlay -->
+    <div id="modal-sos" class="hidden fixed inset-0 z-50 bg-rose-950/95 backdrop-blur-lg flex flex-col justify-between p-8 animate-fadeIn text-center">
+        <div class="space-y-2 mt-12">
+            <div class="w-24 h-24 rounded-full bg-rose-500 flex items-center justify-center text-white text-3xl shadow-2xl shadow-rose-500/50 mx-auto animate-ping">
+                <i data-lucide="shield-alert" class="w-12 h-12"></i>
+            </div>
+            <h2 class="text-3xl font-black text-rose-100 tracking-tight pt-6">Emergency State Triggered</h2>
+            <p class="text-sm text-rose-200/80 max-w-xs mx-auto">Streaming encrypted telemetry data, absolute coordinates, and medical descriptors to emergency units and assigned guardians.</p>
+        </div>
+
+        <!-- Real-Time Counter Sandbox Simulation Block -->
+        <div class="p-6 rounded-[28px] bg-slate-950/40 border border-rose-500/30 max-w-sm w-full mx-auto space-y-4">
+            <div class="flex justify-between items-center text-xs border-b border-rose-500/20 pb-3">
+                <span class="text-rose-300 font-bold tracking-wide">Live Dispatch Tracker</span>
+                <span class="px-2 py-0.5 rounded bg-rose-500 text-slate-950 font-extrabold text-[9px] uppercase">En Route</span>
+            </div>
+            <div class="flex items-center gap-4 text-left">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/20 flex items-center justify-center text-rose-300 shrink-0">
+                    <i data-lucide="navigation" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h4 class="text-sm font-bold text-slate-100">Paramedic Vector Team 4B</h4>
+                    <p class="text-xs text-rose-300/80 mt-0.5">ETA: 4 minutes • Distance 0.8 mi</p>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="cancelSOS()" class="w-full max-w-xs mx-auto h-14 rounded-2xl bg-white text-rose-950 text-sm font-extrabold shadow-xl tracking-wide active:scale-95 transition-transform mb-6">
+            Cancel Emergency Request
+        </button>
+    </div>
+
+
+    <!-- ================= PROTOTYPE VIEW CONTROLLERS (JS STRUCTURING) ================= -->
+    <script>
+        // Initialize Lucide Icons for high-fidelity assets
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+        });
+
+        // Tab Switching State Router Engine
+        function switchTab(targetTabId) {
+            // Deactivate all screens
+            document.querySelectorAll('.app-screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            // Activate selected screen
+            const targetScreen = document.getElementById(`screen-${targetTabId}`);
+            if (targetScreen) targetScreen.classList.add('active');
+
+            // Reset navigation tab button highlight weights
+            const tabButtons = ['home', 'explore', 'assist', 'alerts', 'profile'];
+            tabButtons.forEach(btn => {
+                const element = document.getElementById(`nav-${btn}`);
+                if (element) {
+                    element.classList.remove('text-purple-400');
+                    element.classList.add('text-slate-400');
+                }
+            });
+
+            // Set chosen navigation asset live color highlight profile
+            const activeNav = document.getElementById(`nav-${targetTabId}`);
+            if (activeNav) {
+                activeNav.classList.remove('text-slate-400');
+                activeNav.classList.add('text-purple-400');
+            }
+        }
+
+        // Adaptive Accessibility Interface Morph Simulation Logic
+        function changeProfile(profileType) {
+            // Remove active style state indicators from all pill selectors
+            ['mobility', 'vision', 'hearing', 'cognitive'].forEach(type => {
+                const pill = document.getElementById(`pill-${type}`);
+                if (pill) pill.classList.remove('pill-active');
+            });
+
+            // Hook active highlighting layout indicators down to selected anchor target
+            const activePill = document.getElementById(`pill-${profileType}`);
+            if (activePill) activePill.classList.add('pill-active');
+
+            // Structural Aura Backplate Color Shifting Vector Engine Simulation
+            const primaryAura = document.getElementById('aura-primary');
+            const secondaryAura = document.getElementById('aura-secondary');
+
+            if (profileType === 'vision') {
+                primaryAura.style.background = 'radial-gradient(circle, #eab308 0%, #ca8a04 100%)'; // High contrast yellow
+                secondaryAura.style.background = 'radial-gradient(circle, #0f172a 0%, #1e293b 100%)';
+            } else if (profileType === 'hearing') {
+                primaryAura.style.background = 'radial-gradient(circle, #06b6d4 0%, #0891b2 100%)'; // Soothing cyan calm
+                secondaryAura.style.background = 'radial-gradient(circle, #ec4899 0%, #db2777 100%)';
+            } else if (profileType === 'cognitive') {
+                primaryAura.style.background = 'radial-gradient(circle, #10b981 0%, #059669 100%)'; // Focused peaceful green
+                secondaryAura.style.background = 'radial-gradient(circle, #6366f1 0%, #4f46e5 100%)';
+            } else {
+                // Return default state configuration parameters mapping
+                primaryAura.style.background = 'radial-gradient(circle, #6366f1 0%, #a855f7 100%)';
+                secondaryAura.style.background = 'radial-gradient(circle, #06b6d4 0%, #3b82f6 100%)';
+            }
+        }
+
+        // ExplainEasy Interactive State Vector Engine Simulation
+        let textStateSimplified = false;
+        function toggleTextSimplifier() {
+            const textContent = document.getElementById('payload-text');
+            const btnSimplify = document.getElementById('btn-simplify');
+            
+            if (!textStateSimplified) {
+                textContent.innerText = '"To run this rental contract, the tenant must prove they have insurance. This safely covers the landlord if the building gets damaged during the year."';
+                textContent.classList.add('text-emerald-300');
+                btnSimplify.innerText = "Show Original Text";
+                btnSimplify.className = "h-10 px-4 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold active:scale-95 transition-transform border border-slate-700";
+                textStateSimplified = true;
+            } else {
+                textContent.innerText = '"The execution of this lease agreement is contingent upon the tenant providing indemnification clauses safeguarding the landlord against any liabilities, structural damages, or systemic updates within the fiscal period."';
+                textContent.classList.remove('text-emerald-300');
+                btnSimplify.innerText = "Simplify Text Now";
+                btnSimplify.className = "h-10 px-4 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold active:scale-95 transition-transform shadow-lg shadow-emerald-500/20";
+                textStateSimplified = false;
+            }
+        }
+
+        function openVisualCards() {
+            const visualBox = document.getElementById('visual-cards-box');
+            visualBox.classList.toggle('hidden');
+        }
+
+        // HearMeText Modal Interface Control Actions
+        function openHearMeTextModal() {
+            document.getElementById('modal-hearmetext').classList.remove('hidden');
+        }
+        function closeHearMeTextModal() {
+            document.getElementById('modal-hearmetext').classList.add('hidden');
+        }
+
+        // Emergency Medical Beacon SOS Simulator Operations Tracker
+        function triggerSOS() {
+            document.getElementById('modal-sos').classList.remove('hidden');
+        }
+        function cancelSOS() {
+            document.getElementById('modal-sos').classList.add('hidden');
+        }
+
+        // Placeholder Action Triggers for Exhibition presentation loops
+        function toggleUploadReport() {
+            alert("Upload Flow Simulated: Accessibility camera scanner initialized to register new structural facility markers.");
+        }
+    </script>
+</body>
+</html>
